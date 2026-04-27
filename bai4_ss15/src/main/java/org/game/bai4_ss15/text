@@ -1,0 +1,67 @@
+1. Phân tích Input / Output
+Input (từ Controller truyền xuống Service)
+categoryName (String):
+→ Tên danh mục sản phẩm cần giảm giá (VD: Laptop)
+discountPercentage (double):
+→ Phần trăm giảm giá (VD: 10, 15, 20)
+Output (kết quả trả về)
+Số lượng sản phẩm đã được cập nhật giá
+Hoặc thông báo lỗi trong các trường hợp:
+% giảm giá không hợp lệ (âm hoặc > 100)
+Không có sản phẩm nào thuộc danh mục cần cập nhật
+2. Đề xuất 2 giải pháp
+Giải pháp 1 – Load dữ liệu vào RAM và xử lý
+Sử dụng phương thức:
+findByCategoryAndStatus(categoryName, "ACTIVE")
+Cách thực hiện:
+Lấy toàn bộ danh sách sản phẩm (khoảng 50.000 bản ghi) từ database
+Dùng vòng lặp for hoặc stream để:
+Tính lại giá mới
+Gán lại vào từng object
+Gọi saveAll() hoặc dựa vào cơ chế Dirty Checking để update
+
+Đặc điểm:
+Dễ hiểu, dễ triển khai
+Nhưng tốn nhiều tài nguyên
+Giải pháp 2 – UPDATE trực tiếp bằng JPQL
+Sử dụng:
+@Modifying
+@Query
+Cách thực hiện:
+Viết một câu lệnh JPQL để update trực tiếp:
+Tính toán giá mới ngay trong query
+Chỉ update những sản phẩm status = ACTIVE
+
+Đặc điểm:
+Không load dữ liệu lên RAM
+Thực hiện update trực tiếp trên database
+
+
+Giải pháp 1 – Load dữ liệu vào RAM
+Bộ nhớ (RAM):
+Tốn rất nhiều RAM (phải load ~50.000 object)
+Tốc độ xử lý:
+Chậm do phải:
+đọc dữ liệu
+xử lý từng phần tử
+ghi lại từng bản ghi
+Số lượng câu SQL:
+Rất nhiều (có thể hàng chục nghìn câu UPDATE)
+Đồng bộ dữ liệu:
+An toàn, đồng bộ với Persistence Context
+Ít rủi ro lệch dữ liệu
+Giải pháp 2 – UPDATE trực tiếp DB
+Bộ nhớ (RAM):
+Rất thấp (không load dữ liệu lên)
+Tốc độ xử lý:
+Rất nhanh (chỉ 1 câu lệnh SQL)
+Số lượng câu SQL:
+1 câu UPDATE duy nhất
+Đồng bộ dữ liệu:
+Có thể xảy ra lệch dữ liệu với cache (Persistence Context)
+Nhưng có thể chấp nhận trong bài toán này
+Kết luận lựa chọn
+Chọn Giải pháp 2 (UPDATE trực tiếp DB) vì:
+Nhanh hơn
+Ít tốn tài nguyên
+Phù hợp với dữ liệu lớn (50.000 sản phẩm)
